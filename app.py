@@ -8,10 +8,9 @@ load_dotenv()
 
 api_key = os.getenv("OPENAI_API_KEY")
 
-if api_key:
-    st.write("API Key 读取成功")
-else:
-    st.write("API Key 没有读取到。")
+if not api_key:
+    st.error("未读取到 API Key。")
+    st.stop()
 
 st.title("ES分析 AI")
 st.write("日本就职活动 ES 分析工具")
@@ -171,7 +170,7 @@ if st.button("开始分析"):
             client = OpenAI(api_key=api_key)
             with st.spinner("正在分析中..."):
                 response = client.responses.create(
-                    model="gpt-5-mini",
+                    model="gpt-6.1-terra",
                     input=f"""
                     あなたは日本企業の採用担当者です。
 
@@ -244,17 +243,15 @@ if st.button("开始分析"):
                     
                     类型不匹配时的处理：
                     如果 type_match 为 false，则不要按照用户选择的ES类型继续进行正常评分。
-                    此时 score 必须设置为 0。
                     strengths、weaknesses、suggestions 应主要用于说明类型不匹配的问题，并告诉用户应该选择什么类型。
                     例如：
                     用户选择“志望動機（入社理由）”，但正文主要是在介绍自己的优势和经历。
                     此时应返回：
                     type_match: false
                     actual_type: "自己PR（个人优势）"
-                    score: 0
                     并明确告诉用户：
                     “当前ES内容更接近自己PR（个人优势），而不是志望動機（入社理由）。请确认ES类型后重新分析。”
-                    只有 type_match 为 true 时，才按照【分析基准】对ES进行正常评价并给出综合评分。    
+                    只有 type_match 为 true 时，才按照【分析基准】对ES进行正常评价。    
                     如果类型匹配，请将 type_match 设置为 true。如果类型明显不匹配，请将 type_match 设置为 false。
 
                    【改善点の評価方法】
@@ -323,56 +320,3 @@ if st.button("开始分析"):
 
         except Exception as e:
             st.error(f"发生错误：{e}")
-            st.subheader("以下显示测试用文本：ES分析結果")
-            if es_type == "志望動機（入社理由）":
-                score = 82
-                strengths = [
-                "志望理由が比較的明確です。",
-                "自分の経験を使って説明できています。"
-                ]
-                weaknesses = [
-                "志望企業との関連性が弱いです。",
-                "具体的な成果が不足しています。"
-                ]
-                suggestions = [
-                "なぜこの会社を志望するのかを具体的に書きましょう。",
-                "行動と結果を数字などで具体化しましょう。"
-                ]
-            elif es_type == "学生時代に力を入れたこと（学生时代努力的事情）":
-                score = 78
-                strengths = [
-                "具体的な経験が書かれています。",
-                "自分の行動がある程度説明されています。"
-                ]
-                weaknesses = [
-                "課題に対する行動が少し曖昧です。",
-                "結果が十分に具体化されていません。"
-                ]
-                suggestions = [
-                "自分が何を考えて、どう行動したかを書きましょう。",
-                "行動の結果を具体的な数字で示しましょう。"
-                ]
-            
-            else:
-                score = 85
-                strengths = [
-                "自分の強みが比較的明確です。",
-                "具体的な経験を使って説明できています。"
-                ]
-                weaknesses = [
-                "仕事でどう活かせるかが少し弱いです。",
-                "強みを裏付ける成果をさらに具体化できます。"
-                ]
-                suggestions = [
-                "自分の強みを入社後にどう活かすかを書きましょう。",
-                "強みを証明する具体的な経験や成果を追加しましょう。"
-                ]
-
-            analysis_result = {
-                "score": score,
-                "strengths": strengths,
-                "weaknesses": weaknesses,
-                "suggestions": suggestions
-            }
-
-       
